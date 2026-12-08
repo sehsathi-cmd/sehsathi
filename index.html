@@ -147,7 +147,7 @@ en:{hello:"Hello",emerg:"Medical emergency? Call 102 / ambulance first.",emerg2:
 hi:{hello:"हैलो",emerg:"मेडिकल इमरजेंसी? पहले 102 / एम्बुलेंस को कॉल करें।",emerg2:"हम आपके पास एक भरोसेमंद व्यक्ति भेजते हैं, इलाज नहीं।",hero:"भरोसेमंद साथी, मिनटों में!",heroP:"बठिंडा में अस्पताल, बुज़ुर्ग देखभाल और अन्य सेवाओं के लिए पुलिस-वेरिफाइड केयरगिवर।",now:"अभी बुक करें",now2:"नज़दीकी स्टाफ को सूचना",later:"बाद के लिए",later2:"तारीख और समय चुनें",popular:"लोकप्रिय सेवाएँ",refer:"रेफर करें और कमाएँ",home:"होम",bookings:"बुकिंग",services:"सेवाएँ",profile:"प्रोफ़ाइल",confirm:"बुकिंग पक्की करें",search:"सेवा खोजें…"},
 pa:{hello:"ਹੈਲੋ",emerg:"ਮੈਡੀਕਲ ਐਮਰਜੈਂਸੀ? ਪਹਿਲਾਂ 102 / ਐਂਬੂਲੈਂਸ ਨੂੰ ਕਾਲ ਕਰੋ।",emerg2:"ਅਸੀਂ ਤੁਹਾਡੇ ਕੋਲ ਭਰੋਸੇਮੰਦ ਵਿਅਕਤੀ ਭੇਜਦੇ ਹਾਂ, ਇਲਾਜ ਨਹੀਂ।",hero:"ਭਰੋਸੇਮੰਦ ਸਾਥੀ, ਮਿੰਟਾਂ ਵਿੱਚ!",heroP:"ਬਠਿੰਡਾ ਵਿੱਚ ਹਸਪਤਾਲ, ਬਜ਼ੁਰਗ ਦੇਖਭਾਲ ਅਤੇ ਹੋਰ ਸੇਵਾਵਾਂ ਲਈ ਪੁਲਿਸ-ਵੈਰੀਫਾਈਡ ਕੇਅਰਗਿਵਰ।",now:"ਹੁਣੇ ਬੁੱਕ ਕਰੋ",now2:"ਨੇੜਲੇ ਸਟਾਫ਼ ਨੂੰ ਸੂਚਨਾ",later:"ਬਾਅਦ ਲਈ",later2:"ਤਾਰੀਖ਼ ਅਤੇ ਸਮਾਂ ਚੁਣੋ",popular:"ਮਸ਼ਹੂਰ ਸੇਵਾਵਾਂ",refer:"ਰੈਫਰ ਕਰੋ ਤੇ ਕਮਾਓ",home:"ਹੋਮ",bookings:"ਬੁਕਿੰਗ",services:"ਸੇਵਾਵਾਂ",profile:"ਪ੍ਰੋਫਾਈਲ",confirm:"ਬੁਕਿੰਗ ਪੱਕੀ ਕਰੋ",search:"ਸੇਵਾ ਲੱਭੋ…"}};
 var $=function(i){return document.getElementById(i)};
-var L=localStorage.lang||"en",uid=null,code="",pos=null,later=false,sb,ok=SUPA_URL!=="https://jascahaosdibbyoxuuul.supabase.co";
+var L=localStorage.lang||"en",uid=null,code="",pos=null,later=false,sb,ok=SUPA_URL!=="YOUR_SUPABASE_URL";
 function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
 function tr(){var t=T[L];document.documentElement.lang=L;$("lang").textContent=L.toUpperCase();
  document.querySelectorAll("[data-i]").forEach(function(e){if(t[e.dataset.i])e.textContent=t[e.dataset.i]});$("q").placeholder=t.search}
@@ -180,12 +180,13 @@ $("f").onsubmit=async function(e){e.preventDefault();var m=$("m");m.className="m
  if(!/^[6-9]\d{9}$/.test(p)){m.className="msg err";m.textContent="Enter a valid 10-digit mobile number.";return}
  var sid=$("s").value,sn=SV.filter(function(x){return x[0]===sid})[0][2];
  var wtxt="*New SehSathi Booking*\nService: "+sn+"\nName: "+$("n").value+"\nPhone: +91 "+p+"\nAddress: "+$("a").value+"\nWhen: "+(later?$("w").value:"Now")+(pos?"\nMap: https://maps.google.com/?q="+pos.lat+","+pos.lng:"")+"\nNotes: "+($("t").value||"-");
+ if(ok&&!uid&&initErr){m.className="msg err";m.textContent="Server connect failed: "+initErr;return}
  if(!ok||!uid){window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(wtxt),"_blank","noopener");$("sheet").close();return}
  if(!pos){m.className="msg err";m.textContent="Tap “Use my current location” so nearby staff can be alerted.";return}
  $("go").disabled=true;
  try{var rr=await sb.from("bookings").insert({user_id:uid,service_id:sid,service_name:sn,name:$("n").value.trim(),phone:p,address:$("a").value.trim(),lat:pos.lat,lng:pos.lng,when_text:later?$("w").value:"Now",notes:$("t").value.trim()});if(rr.error)throw rr.error;
   m.className="msg okc";m.textContent="Booked. Nearby staff are being alerted.";$("f").reset();pos=null;setTimeout(function(){$("sheet").close();show("vBook")},1200)}
- catch(x){m.className="msg err";m.textContent="Could not book. Check your internet and try again."}
+ catch(x){console.error(x);m.className="msg err";m.textContent="Could not book: "+((x&&x.message)||"unknown error")}
  $("go").disabled=false};
 
 function fillSel(){$("s").innerHTML=SV.map(function(s){return '<option value="'+s[0]+'">'+esc(s[2])+'</option>'}).join("");$("fs").innerHTML=SV.map(function(s){return '<option>'+esc(s[2])+'</option>'}).join("")}
@@ -193,12 +194,13 @@ async function loadServices(){var r=await sb.from("services").select("*").eq("ac
  if(r.data&&r.data.length){SV=r.data.map(function(x){return [x.id,x.emoji,x.name,x.price]});grid();fillSel()}}
 async function loadBookings(){var r=await sb.from("bookings").select("*").eq("user_id",uid).order("created_at",{ascending:false}),a=r.data||[];
  $("bList").innerHTML=a.length?a.map(function(b){return '<div class="card"><b>'+esc(b.service_name)+'</b> <span class="st">'+esc(b.status)+'</span><br>'+esc(b.address)+'<br><small>'+esc(b.when_text)+'</small>'+(b.staff_name?'<br>👤 '+esc(b.staff_name)+(b.staff_phone?' · <a href="tel:'+String(b.staff_phone).replace(/\D/g,"")+'">Call</a>':''):'')+'</div>'}).join(""):'<p class="card">No bookings yet.</p>'}
-async function init(){
+var initErr="";async function init(){try{await init0()}catch(e){initErr=(e&&e.message)||String(e);console.error(e)}}
+async function init0(){
  renderTeam();if(!ok)return;
  sb=supabase.createClient(SUPA_URL,SUPA_KEY);
  var ref=new URLSearchParams(location.search).get("ref");if(ref)localStorage.ref=ref.toUpperCase();
  var se=(await sb.auth.getSession()).data.session;
- if(!se){var r=await sb.auth.signInAnonymously();if(r.error)return;se=r.data.session}
+ if(!se){var r=await sb.auth.signInAnonymously();if(r.error){initErr=r.error.message;console.error("Anonymous sign-in failed:",r.error.message);return}se=r.data.session}
  uid=se.user.id;
  code=localStorage.myCode||(localStorage.myCode="SEH"+Math.random().toString(36).slice(2,7).toUpperCase());
  $("code").textContent=code;
