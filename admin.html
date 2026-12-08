@@ -15,38 +15,49 @@ button.g{background:#fff;border:1.5px solid var(--l)}button.r{background:#fde4e1
 .st{background:#e6f3ee;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700}
 .row{display:flex;gap:8px}.row>*{flex:1}.err{color:#a3281a}small{color:#566c80}a{color:#0a7d58;font-weight:700}
 </style></head><body>
-<div id="login" class="box" hidden><h2>SehSathi Admin</h2>
+<div id="login" class="box"><h2>SehSathi Admin</h2>
 <input id="em" type="email" placeholder="Email" autocomplete="username">
 <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
-<button id="in" style="width:100%;margin-top:8px">Login</button><p id="le" class="err"></p></div>
+<button id="in" style="width:100%;margin-top:8px">Login</button><p id="le" class="err">Loading...</p></div>
 
 <div id="app" hidden>
 <header><b>SehSathi Admin</b><span><button class="g" id="rf">Refresh</button> <button class="g" id="out">Logout</button></span></header>
-<nav><button class="on" data-t="tB">Bookings</button><button data-t="tS">Staff</button></nav>
+<nav><button class="on" data-t="tB">Bookings</button><button data-t="tS">Staff</button><button data-t="tV">Services</button></nav>
 <main>
 <section id="tB"><div id="bl"></div></section>
 <section id="tS" hidden>
-<div class="card"><b>Add staff</b>
+<div class="card"><b id="sh">Add staff</b>
 <input id="sn" placeholder="Name"><input id="sp" type="tel" placeholder="Phone (10 digit)">
 <select id="ss"></select><input id="sq" placeholder="Qualification"><input id="sz" placeholder="Area / zone">
 <label><input id="sv" type="checkbox" checked style="width:auto"> Show on website (verified)</label>
-<button id="sa" style="width:100%;margin-top:8px">Add staff</button><p id="sm" class="err"></p></div>
+<div class="row" style="margin-top:8px"><button id="sa">Add staff</button><button id="sx" class="g" hidden>Cancel</button></div><p id="sm" class="err"></p></div>
 <div id="sl"></div></section>
+<section id="tV" hidden>
+<div class="card"><b id="vh">Add service</b>
+<div class="row"><input id="ve" placeholder="Emoji 💉" style="max-width:90px"><input id="vn" placeholder="Service name"></div>
+<div class="row"><input id="vp" placeholder="Price e.g. ₹249/hr"><input id="vs" type="number" placeholder="Order (1,2,3)"></div>
+<input id="vi" placeholder="ID (optional, e.g. nurse)">
+<label><input id="vc" type="checkbox" checked style="width:auto"> Show on website (active)</label>
+<div class="row" style="margin-top:8px"><button id="va">Add service</button><button id="vx" class="g" hidden>Cancel</button></div><p id="vm" class="err"></p></div>
+<div id="vl"></div></section>
 </main></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')}
+</script>
+<script>
 var SB_URL="https://jascahaosdibbyoxuuul.supabase.co",SB_KEY="sb_publishable_-AETB-PL6CWiP-VMSIiaNw_RKGaeAi8";
 var sb=supabase.createClient(SB_URL,SB_KEY),$=function(i){return document.getElementById(i)};
 var SV=[["any","Any service"],["aide","Home Health Aide"],["elder","Elderly Care"],["hosp","Hospital Assist"],["nurse","Nursing Care"],["physio","Physiotherapy"],["ot","Occupational Therapist"],["speech","Speech Therapist"],["msw","Medical Social Worker"],["meds","Medicine Delivery"],["equip","Medical Equipment Delivery"],["drive","Driver / Patient Transport"],["urgent","24x7 Urgent Assist"]];
-var STAT=["pending","confirmed","done","cancelled"],staff=[],books=[];
+var STAT=["pending","confirmed","done","cancelled"],staff=[],books=[],editS=null;
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
 function svl(id){var s=SV.filter(function(x){return x[0]===id})[0];return s?s[1]:(id||"")}
 $("ss").innerHTML=SV.map(function(s){return '<option value="'+s[0]+'">'+s[1]+'</option>'}).join("");
 
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){
  document.querySelectorAll("nav button").forEach(function(x){x.className=x===b?"on":""});
- ["tB","tS"].forEach(function(t){$(t).hidden=t!==b.dataset.t})}});
+ ["tB","tS","tV"].forEach(function(t){$(t).hidden=t!==b.dataset.t})}});
 
 async function start(){
  var s=(await sb.auth.getSession()).data.session;
@@ -61,6 +72,7 @@ $("out").onclick=async function(){await sb.auth.signOut();start()};
 $("rf").onclick=function(){load()};
 
 async function load(){
+ await loadV();
  var s=await sb.from("staff").select("*").order("name");staff=s.data||[];
  var b=await sb.from("bookings").select("*").order("created_at",{ascending:false}).limit(100);
  if(b.error){$("bl").innerHTML='<p class="err">'+esc(b.error.message)+'</p>';return}
@@ -89,7 +101,11 @@ async function saveB(id,btn){
 function renderS(){
  $("sl").innerHTML=staff.length?staff.map(function(x){
   return '<div class="card"><b>'+esc(x.name)+'</b> <span class="st">'+(x.verified?"on website":"hidden")+'</span><br><small>'+esc(svl(x.service))+' · '+esc(x.zone||"")+' · '+esc(x.phone||"no phone")+'</small>'
-  +'<div class="row" style="margin-top:8px"><button class="g" data-tg="'+x.id+'">'+(x.verified?"Hide":"Show")+'</button><button class="r" data-del="'+x.id+'">Delete</button></div></div>'}).join(""):'<p class="card">No staff yet.</p>';
+  +'<div class="row" style="margin-top:8px"><button class="g" data-ed="'+x.id+'">Edit</button><button class="g" data-tg="'+x.id+'">'+(x.verified?"Hide":"Show")+'</button><button class="r" data-del="'+x.id+'">Delete</button></div></div>'}).join(""):'<p class="card">No staff yet.</p>';
+ document.querySelectorAll("[data-ed]").forEach(function(b){b.onclick=function(){
+  var x=staff.filter(function(y){return y.id===b.dataset.ed})[0];editS=x.id;
+  $("sn").value=x.name||"";$("sp").value=x.phone||"";$("ss").value=x.service||"any";$("sq").value=x.qual||"";$("sz").value=x.zone||"";$("sv").checked=!!x.verified;
+  $("sh").textContent="Edit staff";$("sa").textContent="Save changes";$("sx").hidden=false;window.scrollTo(0,0)}});
  document.querySelectorAll("[data-tg]").forEach(function(b){b.onclick=async function(){
   var x=staff.filter(function(y){return y.id===b.dataset.tg})[0];
   var r=await sb.from("staff").update({verified:!x.verified}).eq("id",x.id);if(r.error)alert(r.error.message);load()}});
@@ -101,8 +117,47 @@ $("sa").onclick=async function(){var m=$("sm");m.textContent="";
  var n=$("sn").value.trim(),p=$("sp").value.replace(/\D/g,"");
  if(!n){m.textContent="Naam likhein.";return}
  if(p&&!/^[6-9]\d{9}$/.test(p)){m.textContent="Sahi 10 digit number likhein.";return}
- var r=await sb.from("staff").insert({name:n,phone:p||null,service:$("ss").value,qual:$("sq").value.trim()||null,zone:$("sz").value.trim()||null,verified:$("sv").checked});
+ var d={name:n,phone:p||null,service:$("ss").value,qual:$("sq").value.trim()||null,zone:$("sz").value.trim()||null,verified:$("sv").checked};
+ var r=editS?await sb.from("staff").update(d).eq("id",editS):await sb.from("staff").insert(d);
  if(r.error){m.textContent=r.error.message;return}
- ["sn","sp","sq","sz"].forEach(function(i){$(i).value=""});load()};
-start();
+ resetS();load()};
+function resetS(){editS=null;["sn","sp","sq","sz"].forEach(function(i){$(i).value=""});$("sv").checked=true;$("sh").textContent="Add staff";$("sa").textContent="Add staff";$("sx").hidden=true}
+$("sx").onclick=resetS;
+
+var svcs=[],editV=null;
+async function loadV(){
+ var r=await sb.from("services").select("*").order("sort");
+ if(r.error){$("vl").innerHTML='<p class="err">'+esc(r.error.message)+'</p>';return}
+ svcs=r.data||[];
+ if(svcs.length){SV=[["any","Any service"]].concat(svcs.map(function(x){return [x.id,x.name]}));
+  var cur=$("ss").value;$("ss").innerHTML=SV.map(function(a){return '<option value="'+esc(a[0])+'">'+esc(a[1])+'</option>'}).join("");$("ss").value=cur||"any"}
+ renderV()}
+function renderV(){
+ $("vl").innerHTML=svcs.length?svcs.map(function(x){
+  return '<div class="card"><b>'+esc(x.emoji||"")+' '+esc(x.name)+'</b> <span class="st">'+(x.active?"on website":"hidden")+'</span><br><small>'+esc(x.price||"")+' · order '+esc(x.sort)+' · id: '+esc(x.id)+'</small>'
+  +'<div class="row" style="margin-top:8px"><button class="g" data-ve="'+esc(x.id)+'">Edit</button><button class="g" data-vt="'+esc(x.id)+'">'+(x.active?"Hide":"Show")+'</button><button class="r" data-vd="'+esc(x.id)+'">Delete</button></div></div>'}).join(""):'<p class="card">No services yet.</p>';
+ document.querySelectorAll("[data-ve]").forEach(function(b){b.onclick=function(){
+  var x=svcs.filter(function(y){return y.id===b.dataset.ve})[0];editV=x.id;
+  $("ve").value=x.emoji||"";$("vn").value=x.name||"";$("vp").value=x.price||"";$("vs").value=x.sort==null?"":x.sort;$("vi").value=x.id;$("vi").disabled=true;$("vc").checked=!!x.active;
+  $("vh").textContent="Edit service";$("va").textContent="Save changes";$("vx").hidden=false;window.scrollTo(0,0)}});
+ document.querySelectorAll("[data-vt]").forEach(function(b){b.onclick=async function(){
+  var x=svcs.filter(function(y){return y.id===b.dataset.vt})[0];
+  var r=await sb.from("services").update({active:!x.active}).eq("id",x.id);if(r.error)alert(r.error.message);load()}});
+ document.querySelectorAll("[data-vd]").forEach(function(b){b.onclick=async function(){
+  if(!confirm("Is service ko delete karein?"))return;
+  var r=await sb.from("services").delete().eq("id",b.dataset.vd);if(r.error)alert(r.error.message);load()}})}
+function resetV(){editV=null;["ve","vn","vp","vs","vi"].forEach(function(i){$(i).value=""});$("vi").disabled=false;$("vc").checked=true;$("vh").textContent="Add service";$("va").textContent="Add service";$("vx").hidden=true}
+$("vx").onclick=resetV;
+$("va").onclick=async function(){var m=$("vm");m.textContent="";
+ var n=$("vn").value.trim();if(!n){m.textContent="Service ka naam likhein.";return}
+ var d={emoji:$("ve").value.trim()||null,name:n,price:$("vp").value.trim()||null,sort:parseInt($("vs").value,10)||0,active:$("vc").checked};
+ var r;
+ if(editV){r=await sb.from("services").update(d).eq("id",editV)}
+ else{var id=($("vi").value.trim()||n).toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,20);
+  if(!id){m.textContent="ID mein english letters/numbers likhein.";return}
+  d.id=id;r=await sb.from("services").insert(d)}
+ if(r.error){m.textContent=r.error.message;return}
+ resetV();load()};
+if(!window.supabase){$("le").textContent="Supabase load nahi hua. Internet / VPN check karo aur refresh karo."}
+else{start().then(function(){if($("le").textContent==="Loading...")$("le").textContent=""}).catch(function(e){$("login").hidden=false;$("le").textContent="Error: "+e.message})}
 </script></body></html>
