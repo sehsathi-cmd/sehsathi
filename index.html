@@ -89,7 +89,7 @@ input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #d7dde4;bo
   <div class="h"><h2>What families say</h2></div><div id="revs"><p class="card">Be the first to share feedback from your Profile tab.</p></div>
   <div class="h"><h2 data-i="refer">Refer & Earn</h2></div>
   <div class="ref" id="refCard"><span style="font-size:2rem">🎁</span><div><b>Invite a family to SehSathi</b>Tap to get your code and share it on WhatsApp.</div></div>
-  <p class="card" style="margin-top:14px">Staff near your location get the alert the moment you book. Your location is used only to match nearby staff.</p>
+  <p class="card" style="margin-top:14px">The moment you book, the right department team gets the alert and a staff member is assigned to you.</p>
  </section>
  <section id="vBook" hidden><div class="h"><h2 data-i="bookings">Bookings</h2></div><div id="bList"><p class="card">No bookings yet.</p></div></section>
  <section id="vProf" hidden>
@@ -122,7 +122,6 @@ input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #d7dde4;bo
   <div><label for="n">Patient / caller name</label><input id="n" required autocomplete="name"></div>
   <div><label for="p">Mobile number</label><input id="p" inputmode="numeric" maxlength="10" required autocomplete="tel"></div>
   <div><label for="a">Address / locality</label><input id="a" placeholder="House no, area, landmark" required></div>
-  <button type="button" class="btn gh" id="gps">📍 Use my current location</button>
   <div id="whenBox"><label for="w">When</label><input type="datetime-local" id="w"></div>
   <div><label for="t">Notes</label><textarea id="t" rows="2"></textarea></div>
   <p class="msg" id="m" role="status"></p>
@@ -142,10 +141,16 @@ var SV=[
 ["nurse","💉","Nursing Care","₹399/hr"],["physio","🦵","Physiotherapy","₹499/visit"],["ot","🖐️","Occupational Therapist","₹499/visit"],
 ["speech","🗣️","Speech Therapist","₹499/visit"],["msw","🤝","Medical Social Worker","₹349/hr"],["meds","💊","Medicine Delivery","₹49 flat"],
 ["equip","🛏️","Medical Equipment Delivery","₹99 flat"],["drive","🚗","Driver / Patient Transport","₹249/hr"],["urgent","⏱️","24x7 Urgent Assist","₹349/hr"]];
+// Service -> Department. Edit names here; booking alert goes to this department.
+var DEPT={aide:"Nursing & Care",elder:"Nursing & Care",nurse:"Nursing & Care",urgent:"Nursing & Care",
+physio:"Therapy",ot:"Therapy",speech:"Therapy",
+hosp:"Hospital Assist",msw:"Hospital Assist",
+meds:"Delivery",equip:"Delivery",drive:"Transport"};
+function deptOf(id){return DEPT[id]||"General"}
 var T={
-en:{hello:"Hello",emerg:"Medical emergency? Call 102 / ambulance first.",emerg2:"We send a trusted person to your side, not medical treatment.",hero:"A trusted sathi. In minutes!",heroP:"Police-verified caregivers for hospital, elderly care and more in Bathinda.",now:"Book now",now2:"Nearest staff alerted",later:"Schedule for later",later2:"Pick date and time",popular:"Popular Services",refer:"Refer & Earn",home:"Home",bookings:"Bookings",services:"Services",profile:"Profile",confirm:"Confirm booking",search:"Search a service or task…"},
-hi:{hello:"हैलो",emerg:"मेडिकल इमरजेंसी? पहले 102 / एम्बुलेंस को कॉल करें।",emerg2:"हम आपके पास एक भरोसेमंद व्यक्ति भेजते हैं, इलाज नहीं।",hero:"भरोसेमंद साथी, मिनटों में!",heroP:"बठिंडा में अस्पताल, बुज़ुर्ग देखभाल और अन्य सेवाओं के लिए पुलिस-वेरिफाइड केयरगिवर।",now:"अभी बुक करें",now2:"नज़दीकी स्टाफ को सूचना",later:"बाद के लिए",later2:"तारीख और समय चुनें",popular:"लोकप्रिय सेवाएँ",refer:"रेफर करें और कमाएँ",home:"होम",bookings:"बुकिंग",services:"सेवाएँ",profile:"प्रोफ़ाइल",confirm:"बुकिंग पक्की करें",search:"सेवा खोजें…"},
-pa:{hello:"ਹੈਲੋ",emerg:"ਮੈਡੀਕਲ ਐਮਰਜੈਂਸੀ? ਪਹਿਲਾਂ 102 / ਐਂਬੂਲੈਂਸ ਨੂੰ ਕਾਲ ਕਰੋ।",emerg2:"ਅਸੀਂ ਤੁਹਾਡੇ ਕੋਲ ਭਰੋਸੇਮੰਦ ਵਿਅਕਤੀ ਭੇਜਦੇ ਹਾਂ, ਇਲਾਜ ਨਹੀਂ।",hero:"ਭਰੋਸੇਮੰਦ ਸਾਥੀ, ਮਿੰਟਾਂ ਵਿੱਚ!",heroP:"ਬਠਿੰਡਾ ਵਿੱਚ ਹਸਪਤਾਲ, ਬਜ਼ੁਰਗ ਦੇਖਭਾਲ ਅਤੇ ਹੋਰ ਸੇਵਾਵਾਂ ਲਈ ਪੁਲਿਸ-ਵੈਰੀਫਾਈਡ ਕੇਅਰਗਿਵਰ।",now:"ਹੁਣੇ ਬੁੱਕ ਕਰੋ",now2:"ਨੇੜਲੇ ਸਟਾਫ਼ ਨੂੰ ਸੂਚਨਾ",later:"ਬਾਅਦ ਲਈ",later2:"ਤਾਰੀਖ਼ ਅਤੇ ਸਮਾਂ ਚੁਣੋ",popular:"ਮਸ਼ਹੂਰ ਸੇਵਾਵਾਂ",refer:"ਰੈਫਰ ਕਰੋ ਤੇ ਕਮਾਓ",home:"ਹੋਮ",bookings:"ਬੁਕਿੰਗ",services:"ਸੇਵਾਵਾਂ",profile:"ਪ੍ਰੋਫਾਈਲ",confirm:"ਬੁਕਿੰਗ ਪੱਕੀ ਕਰੋ",search:"ਸੇਵਾ ਲੱਭੋ…"}};
+en:{hello:"Hello",emerg:"Medical emergency? Call 102 / ambulance first.",emerg2:"We send a trusted person to your side, not medical treatment.",hero:"A trusted sathi. In minutes!",heroP:"Police-verified caregivers for hospital, elderly care and more in Bathinda.",now:"Book now",now2:"Right team alerted",later:"Schedule for later",later2:"Pick date and time",popular:"Popular Services",refer:"Refer & Earn",home:"Home",bookings:"Bookings",services:"Services",profile:"Profile",confirm:"Confirm booking",search:"Search a service or task…"},
+hi:{hello:"हैलो",emerg:"मेडिकल इमरजेंसी? पहले 102 / एम्बुलेंस को कॉल करें।",emerg2:"हम आपके पास एक भरोसेमंद व्यक्ति भेजते हैं, इलाज नहीं।",hero:"भरोसेमंद साथी, मिनटों में!",heroP:"बठिंडा में अस्पताल, बुज़ुर्ग देखभाल और अन्य सेवाओं के लिए पुलिस-वेरिफाइड केयरगिवर।",now:"अभी बुक करें",now2:"सही टीम को सूचना",later:"बाद के लिए",later2:"तारीख और समय चुनें",popular:"लोकप्रिय सेवाएँ",refer:"रेफर करें और कमाएँ",home:"होम",bookings:"बुकिंग",services:"सेवाएँ",profile:"प्रोफ़ाइल",confirm:"बुकिंग पक्की करें",search:"सेवा खोजें…"},
+pa:{hello:"ਹੈਲੋ",emerg:"ਮੈਡੀਕਲ ਐਮਰਜੈਂਸੀ? ਪਹਿਲਾਂ 102 / ਐਂਬੂਲੈਂਸ ਨੂੰ ਕਾਲ ਕਰੋ।",emerg2:"ਅਸੀਂ ਤੁਹਾਡੇ ਕੋਲ ਭਰੋਸੇਮੰਦ ਵਿਅਕਤੀ ਭੇਜਦੇ ਹਾਂ, ਇਲਾਜ ਨਹੀਂ।",hero:"ਭਰੋਸੇਮੰਦ ਸਾਥੀ, ਮਿੰਟਾਂ ਵਿੱਚ!",heroP:"ਬਠਿੰਡਾ ਵਿੱਚ ਹਸਪਤਾਲ, ਬਜ਼ੁਰਗ ਦੇਖਭਾਲ ਅਤੇ ਹੋਰ ਸੇਵਾਵਾਂ ਲਈ ਪੁਲਿਸ-ਵੈਰੀਫਾਈਡ ਕੇਅਰਗਿਵਰ।",now:"ਹੁਣੇ ਬੁੱਕ ਕਰੋ",now2:"ਸਹੀ ਟੀਮ ਨੂੰ ਸੂਚਨਾ",later:"ਬਾਅਦ ਲਈ",later2:"ਤਾਰੀਖ਼ ਅਤੇ ਸਮਾਂ ਚੁਣੋ",popular:"ਮਸ਼ਹੂਰ ਸੇਵਾਵਾਂ",refer:"ਰੈਫਰ ਕਰੋ ਤੇ ਕਮਾਓ",home:"ਹੋਮ",bookings:"ਬੁਕਿੰਗ",services:"ਸੇਵਾਵਾਂ",profile:"ਪ੍ਰੋਫਾਈਲ",confirm:"ਬੁਕਿੰਗ ਪੱਕੀ ਕਰੋ",search:"ਸੇਵਾ ਲੱਭੋ…"}};
 var $=function(i){return document.getElementById(i)};
 var L=localStorage.lang||"en",uid=null,code="",pos=null,later=false,sb,ok=SUPA_URL!=="YOUR_SUPABASE_URL";
 function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
@@ -169,23 +174,16 @@ function show(v){["vHome","vBook","vProf"].forEach(function(x){$(x).hidden=x!==v
 document.querySelectorAll(".nav [data-v]").forEach(function(b){b.onclick=function(){show(b.dataset.v)}});
 $("vote").onclick=function(e){e.preventDefault();window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("Please start SehSathi in my city: "),"_blank","noopener")};
 
-$("gps").onclick=function(){var m=$("m");m.className="msg";m.textContent="Finding your location…";
- if(!navigator.geolocation){m.className="msg err";m.textContent="Location is not supported on this device.";return}
- navigator.geolocation.getCurrentPosition(function(p){pos={lat:p.coords.latitude,lng:p.coords.longitude};
-  m.className="msg okc";m.textContent="Location saved. Nearby staff will be alerted."},
- function(){m.className="msg err";m.textContent="Allow location access in your browser settings and try again."},{enableHighAccuracy:true,timeout:15000})};
-
 $("f").onsubmit=async function(e){e.preventDefault();var m=$("m");m.className="msg";
  var p=$("p").value.replace(/\D/g,"");
  if(!/^[6-9]\d{9}$/.test(p)){m.className="msg err";m.textContent="Enter a valid 10-digit mobile number.";return}
  var sid=$("s").value,sn=SV.filter(function(x){return x[0]===sid})[0][2];
- var wtxt="*New SehSathi Booking*\nService: "+sn+"\nName: "+$("n").value+"\nPhone: +91 "+p+"\nAddress: "+$("a").value+"\nWhen: "+(later?$("w").value:"Now")+(pos?"\nMap: https://maps.google.com/?q="+pos.lat+","+pos.lng:"")+"\nNotes: "+($("t").value||"-");
+ var wtxt="*New SehSathi Booking*\nDepartment: "+deptOf(sid)+"\nService: "+sn+"\nName: "+$("n").value+"\nPhone: +91 "+p+"\nAddress: "+$("a").value+"\nWhen: "+(later?$("w").value:"Now")+"\nNotes: "+($("t").value||"-");
  if(ok&&!uid&&initErr){m.className="msg err";m.textContent="Server connect failed: "+initErr;return}
  if(!ok||!uid){window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(wtxt),"_blank","noopener");$("sheet").close();return}
- if(!pos){m.className="msg err";m.textContent="Tap “Use my current location” so nearby staff can be alerted.";return}
  $("go").disabled=true;
- try{var rr=await sb.from("bookings").insert({user_id:uid,service_id:sid,service_name:sn,name:$("n").value.trim(),phone:p,address:$("a").value.trim(),lat:pos.lat,lng:pos.lng,when_text:later?$("w").value:"Now",notes:$("t").value.trim()});if(rr.error)throw rr.error;
-  m.className="msg okc";m.textContent="Booked. Nearby staff are being alerted.";$("f").reset();pos=null;setTimeout(function(){$("sheet").close();show("vBook")},1200)}
+ try{var rr=await sb.from("bookings").insert({user_id:uid,service_id:sid,service_name:sn,name:$("n").value.trim(),phone:p,address:$("a").value.trim(),department:deptOf(sid),when_text:later?$("w").value:"Now",notes:$("t").value.trim()});if(rr.error)throw rr.error;
+  m.className="msg okc";m.textContent="Booked. Our "+deptOf(sid)+" team has been alerted.";$("f").reset();setTimeout(function(){$("sheet").close();show("vBook")},1200)}
  catch(x){console.error(x);m.className="msg err";m.textContent="Could not book: "+((x&&x.message)||"unknown error")}
  $("go").disabled=false};
 
