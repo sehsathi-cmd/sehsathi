@@ -58,6 +58,35 @@ input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #d7dde4;bo
 .tc b{color:var(--navy);font-size:.95rem}.tc .av{width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
 .tc button{margin-top:6px;border:0;border-radius:999px;padding:9px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
 .stars button{border:0;background:none;font-size:2rem;color:#c4ccd6;cursor:pointer}.stars button.on{color:#f5b301}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid #cfe9df;background:#eef9f4;color:var(--navy);border-radius:999px;padding:8px 12px;font-weight:700;font-size:.8rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.sel{background:var(--mint);border-color:var(--mint);color:#06281c;cursor:pointer}
+.dz{border:2px dashed #b8c6d4;border-radius:14px;padding:10px;min-height:56px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dz.over{border-color:var(--mint);background:#eef9f4}
+.dz .ph{color:#8a99a8;font-size:.8rem}
+.ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.92;box-shadow:0 6px 16px #0003}
+.hint{font-size:.75rem;font-weight:600;color:#6b7c8d}
+.row{display:flex;gap:14px;align-items:center;width:100%;padding:14px 0;border:0;border-bottom:1px solid #e1e6ec;background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.row .im{flex:0 0 84px;height:84px;border-radius:20px;background:#eef9f4;display:grid;place-items:center;font-size:2.3rem;overflow:hidden}
+.row .im img{width:100%;height:100%;object-fit:cover}
+.row b{display:block;color:var(--navy);font-size:1rem;margin-bottom:4px}
+.row p{font-size:.84rem;line-height:1.4}
+.row .tagp{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:#e8fbf3;color:var(--mintd);font-weight:800;font-size:.72rem}
+.tlw{margin-top:10px;border-top:1px dashed #d7dde4;padding-top:6px}
+.tli{display:flex;gap:10px;margin:8px 0;font-size:.85rem}
+.tli i{flex:0 0 10px;height:10px;border-radius:50%;background:var(--mint);margin-top:5px}
+.otp{background:#fff4dc;border-radius:12px;padding:10px;font-size:.8rem;margin-top:10px;color:#5b4310}
+.otp b{display:block;font-size:1.4rem;letter-spacing:.25em;color:var(--navy)}
+.jc{display:grid;gap:6px}
+.jrow{display:grid;gap:4px;width:100%;border:0;text-align:left;cursor:pointer;margin-bottom:10px;color:var(--ink)}
+.step{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef1f5;font-size:.9rem}
+.step:last-child{border:0}
+.sdot{flex:0 0 22px;height:22px;border-radius:50%;background:#e1e6ec;display:grid;place-items:center;font-size:.75rem;color:#fff}
+.step.done .sdot{background:var(--mint)}
+.step.todo{opacity:.45}
+.sgo{margin-left:auto;display:flex;align-items:center;gap:6px}
+.sgo .btn{padding:9px 14px;width:auto;font-size:.82rem}
+details.card summary{cursor:pointer;color:var(--navy)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -85,6 +114,7 @@ input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #d7dde4;bo
   <div class="city"><span><b>Now serving Bathinda</b><i class="dot"></i><br>Outside Bathinda? Tell us your city.</span><a class="btn dk" style="padding:10px 16px" id="vote" href="#">Vote</a></div>
   <div class="h" id="svc"><h2 data-i="popular">Popular Services</h2></div>
   <div class="grid" id="grid"></div>
+  <div class="h"><h2>More services</h2></div><div id="more"></div>
   <div class="h"><h2>Our verified team</h2></div><div class="tg" id="team"></div>
   <div class="h"><h2>What families say</h2></div><div id="revs"><p class="card">Be the first to share feedback from your Profile tab.</p></div>
   <div class="h"><h2 data-i="refer">Refer & Earn</h2></div>
@@ -102,7 +132,13 @@ input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #d7dde4;bo
    <textarea id="fc" rows="2" placeholder="How was your experience?"></textarea>
    <p class="msg" id="fm" role="status"></p><button class="btn" type="submit">Send feedback</button></form>
   <div class="card">Need help? <a href="tel:+917404473184">Call</a> or <a href="https://wa.me/917404473184" target="_blank" rel="noopener">WhatsApp us</a>.</div>
+  <details class="card" id="staffBox"><summary><b>Staff login</b></summary>
+   <p id="staffInfo" hidden style="margin:8px 0"></p>
+   <form id="sf" style="margin-top:10px"><input id="sem" type="email" placeholder="Staff email / ID" required autocomplete="username"><input id="spw" type="password" placeholder="Password" required autocomplete="current-password"><p class="msg err" id="sm" role="status"></p><button class="btn dk" type="submit">Login</button></form>
+   <button class="btn gh" id="sout" type="button" hidden style="margin-top:10px">Logout</button>
+  </details>
  </section>
+<section id="vJobs" hidden><div class="h"><h2>My jobs</h2></div><div id="jList"></div><div id="jDet" hidden></div></section>
 </main>
 </div>
 
@@ -112,6 +148,7 @@ input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #d7dde4;bo
  <button data-v="vBook"><span>📋</span><em data-i="bookings" style="font-style:normal">Bookings</em></button>
  <button class="plus" id="plus" aria-label="Book now">+</button>
  <button id="navSvc"><span>🧰</span><em data-i="services" style="font-style:normal">Services</em></button>
+ <button data-v="vJobs" id="navJobs" hidden><span>🧾</span><em style="font-style:normal">My jobs</em></button>
  <button data-v="vProf"><span>👤</span><em data-i="profile" style="font-style:normal">Profile</em></button>
 </nav>
 
@@ -123,6 +160,13 @@ input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #d7dde4;bo
   <div><label for="p">Mobile number</label><input id="p" inputmode="numeric" maxlength="10" required autocomplete="tel"></div>
   <div><label for="a">Address / locality</label><input id="a" placeholder="House no, area, landmark" required></div>
   <div id="whenBox"><label for="w">When</label><input type="datetime-local" id="w"></div>
+  <div id="pk" hidden>
+   <label>What do you need? (drag into the box, or tap)</label>
+   <div class="chips" id="pool" style="margin:8px 0"></div>
+   <div class="dz" id="dz" aria-live="polite"></div>
+   <input id="oth" placeholder="Other: please tell us what you need" hidden style="margin-top:8px">
+  </div>
+  <div><label for="fl">Photo / prescription (optional)</label><input id="fl" type="file" accept="image/*,application/pdf"><span class="hint">Max 5 MB. Aap ise chhod bhi sakte hain.</span></div>
   <div><label for="t">Notes</label><textarea id="t" rows="2"></textarea></div>
   <p class="msg" id="m" role="status"></p>
   <button class="btn" id="go" type="submit" data-i="confirm">Confirm booking</button>
@@ -145,8 +189,27 @@ var SV=[
 var DEPT={aide:"Nursing & Care",elder:"Nursing & Care",nurse:"Nursing & Care",urgent:"Nursing & Care",
 physio:"Therapy",ot:"Therapy",speech:"Therapy",
 hosp:"Hospital Assist",msw:"Hospital Assist",
-meds:"Delivery",equip:"Delivery",drive:"Transport"};
+meds:"Delivery",equip:"Delivery",drive:"Transport",
+lab:"Diagnostics",amb:"Transport",doc:"Doctor Consult",senior:"Nursing & Care",disch:"Nursing & Care",nri:"Hospital Assist",rehab:"Therapy",pall:"Nursing & Care",attend:"Nursing & Care",diet:"Nutrition"};
 function deptOf(id){return DEPT[id]||"General"}
+// New services (not in the main grid). [id, emoji, name, price]
+var EX=[["lab","🧪","Home Lab Test Booking",""],["amb","🚑","Ambulance Booking",""],["doc","👨‍⚕️","Online Doctor Consultation",""],["senior","👴","Senior Citizen Membership",""],["disch","🏠","Post-Hospital Discharge Package",""],["nri","🌍","NRI Family Patient Monitoring",""],["rehab","🦽","Rehabilitation at Home",""],["pall","🕊️","Palliative and Cancer Care",""],["attend","🛏️","Hospital Attendant Service",""],["diet","🥗","Dietician and Medical Nutrition",""]];
+function ALL(){return SV.concat(EX)}
+// Rows shown in the "More services" list: [service id, emoji, title, description, image URL (optional), tag (optional)]
+// To use a real photo, upload it to the site and put its path in the 5th field, e.g. "img/lab.jpg"
+var MORE=[
+["lab","🧪","Home Lab Test Booking","CBC, KFT, LFT, sugar, thyroid, lipid profile. Partner diagnostic labs se sample collection.","",""],
+["meds","💊","Medicine Delivery","Prescription upload, medicine availability aur delivery. Licensed pharmacy partners ke through.","",""],
+["equip","🛏️","Medical Equipment Rental","Wheelchair, hospital bed, oxygen concentrator, walker, air mattress, nebulizer.","",""],
+["amb","🚑","Ambulance Booking","Private ambulance, BLS/ALS availability aur hospital transfer coordination.","",""],
+["doc","👨‍⚕️","Online Doctor Consultation","General physician, specialist consultation, follow-up appointments.","",""],
+["senior","👴","Senior Citizen Membership","Daily check-in, appointment assistance, caregiver visits aur family notifications.","",""],
+["disch","🏠","Post-Hospital Discharge Package","Discharge ke baad 7, 15 ya 30 days ka care package.","",""],
+["nri","🌍","NRI Family Patient Monitoring","Bahar rehne wale family members ke liye patient visit updates, care reports aur attendance confirmation.","",""],
+["rehab","🦽","Rehabilitation at Home","Stroke recovery, neurological rehabilitation, orthopedic recovery aur physiotherapy.","",""],
+["pall","🕊️","Palliative and Cancer Care","Pain and symptom management, comfort care aur family counselling with qualified professionals.","",""],
+["attend","🛏️","Hospital Attendant Service","Hospital mein admitted patients ke liye 8, 12 aur 24-hour attendants.","",""],
+["diet","🥗","Dietician and Medical Nutrition","Diabetes, cardiac, renal aur post-surgery diet planning qualified dieticians ke saath.","",""]];
 var T={
 en:{hello:"Hello",emerg:"Medical emergency? Call 102 / ambulance first.",emerg2:"We send a trusted person to your side, not medical treatment.",hero:"A trusted sathi. In minutes!",heroP:"Police-verified caregivers for hospital, elderly care and more in Bathinda.",now:"Book now",now2:"Right team alerted",later:"Schedule for later",later2:"Pick date and time",popular:"Popular Services",refer:"Refer & Earn",home:"Home",bookings:"Bookings",services:"Services",profile:"Profile",confirm:"Confirm booking",search:"Search a service or task…"},
 hi:{hello:"हैलो",emerg:"मेडिकल इमरजेंसी? पहले 102 / एम्बुलेंस को कॉल करें।",emerg2:"हम आपके पास एक भरोसेमंद व्यक्ति भेजते हैं, इलाज नहीं।",hero:"भरोसेमंद साथी, मिनटों में!",heroP:"बठिंडा में अस्पताल, बुज़ुर्ग देखभाल और अन्य सेवाओं के लिए पुलिस-वेरिफाइड केयरगिवर।",now:"अभी बुक करें",now2:"सही टीम को सूचना",later:"बाद के लिए",later2:"तारीख और समय चुनें",popular:"लोकप्रिय सेवाएँ",refer:"रेफर करें और कमाएँ",home:"होम",bookings:"बुकिंग",services:"सेवाएँ",profile:"प्रोफ़ाइल",confirm:"बुकिंग पक्की करें",search:"सेवा खोजें…"},
@@ -161,37 +224,105 @@ $("lang").onclick=function(){L=L==="en"?"hi":L==="hi"?"pa":"en";localStorage.lan
 function grid(){var q=$("q").value.toLowerCase();
  $("grid").innerHTML=SV.filter(function(s){return s[2].toLowerCase().indexOf(q)>-1}).map(function(s){
   return '<button class="svc" data-id="'+s[0]+'"><i>'+s[1]+'</i><b>'+esc(s[2])+'</b><span>'+esc(s[3])+'</span></button>'}).join("")}
-$("q").oninput=grid;
-$("s").innerHTML=SV.map(function(s){return '<option value="'+s[0]+'">'+esc(s[2])+'</option>'}).join("");
+function moreList(){var q=$("q").value.toLowerCase();
+ $("more").innerHTML=MORE.map(function(m,i){return [m,i]}).filter(function(p){return p[0][2].toLowerCase().indexOf(q)>-1}).map(function(p){var m=p[0];
+  return '<button class="row" data-id="'+m[0]+'"><span class="im">'+(m[4]?'<img src="'+esc(m[4])+'" alt="">':m[1])+'</span><span><b>'+(p[1]+1)+'. '+esc(m[2])+'</b><p>'+esc(m[3])+'</p>'+(m[5]?'<span class="tagp">'+esc(m[5])+'</span>':'')+'</span></button>'}).join("");}
+$("q").oninput=function(){grid();moreList()};
+$("more").onclick=function(e){var b=e.target.closest(".row");if(b)openSheet(false,b.dataset.id)};
+$("s").innerHTML=ALL().map(function(s){return '<option value="'+s[0]+'">'+esc(s[2])+'</option>'}).join("");
 $("grid").onclick=function(e){var b=e.target.closest(".svc");if(b)openSheet(false,b.dataset.id)};
 function openSheet(isLater,id){later=isLater;$("whenBox").hidden=!isLater;$("w").required=isLater;
- $("sTitle").textContent=isLater?"Schedule a service":"Book now";if(id)$("s").value=id;$("m").textContent="";$("sheet").showModal()}
+ $("sTitle").textContent=isLater?"Schedule a service":"Book now";if(id)$("s").value=id;buildItems();$("m").textContent="";$("sheet").showModal()}
 $("bNow").onclick=$("plus").onclick=function(){openSheet(false)};
 $("bLater").onclick=function(){openSheet(true)};$("close").onclick=function(){$("sheet").close()};
 $("navSvc").onclick=function(){show("vHome");$("svc").scrollIntoView({behavior:"smooth"})};
-function show(v){["vHome","vBook","vProf"].forEach(function(x){$(x).hidden=x!==v});
+function show(v){["vHome","vBook","vProf","vJobs"].forEach(function(x){$(x).hidden=x!==v});
  document.querySelectorAll(".nav [data-v]").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)})}
 document.querySelectorAll(".nav [data-v]").forEach(function(b){b.onclick=function(){show(b.dataset.v)}});
 $("vote").onclick=function(e){e.preventDefault();window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("Please start SehSathi in my city: "),"_blank","noopener")};
 
+// Items shown as drag/tap chips for each service. "Other" is always added. Edit freely.
+var ITEMS={
+equip:["Wheelchair","Hospital bed","Oxygen concentrator","Walker","Air mattress","Nebulizer","BP machine","Commode chair"],
+aide:["Day shift (8 hr)","Night shift (12 hr)","24-hour attendant","Bedridden patient care","Bathing and hygiene","Diaper change"],
+elder:["Daily check-in","Companionship","Medicine reminders","Walking assistance","Appointment help"],
+hosp:["OPD queue and registration","Lab / scan tests","Admission help","Discharge paperwork","Bedside attendant"],
+nurse:["IV / NS drip","Injection","Wound dressing","Catheter care","Vitals monitoring","Post-surgery care"],
+physio:["Stroke rehab","Knee / back pain","Post-fracture recovery","Elderly mobility"],
+ot:["Daily living skills","Hand function","Post-stroke training"],
+speech:["Speech after stroke","Swallowing therapy","Child speech delay"],
+msw:["Ayushman / insurance help","Discharge planning","Family counselling"],
+meds:["Prescription medicines","Diabetes supplies","Surgical items"],
+drive:["Hospital drop","Pick-up from hospital","Wheelchair-friendly vehicle"],
+urgent:["Night attendant","Emergency nurse","Hospital escort"],
+lab:["CBC","KFT","LFT","Sugar","Thyroid","Lipid profile"],
+amb:["BLS ambulance","ALS ambulance","Hospital transfer"],
+doc:["General physician","Specialist","Follow-up"],
+senior:["Daily check-in","Appointment assistance","Caregiver visits","Family notifications"],
+disch:["7 days","15 days","30 days"],
+nri:["Patient visit update","Care report","Attendance confirmation"],
+rehab:["Stroke recovery","Neuro rehab","Orthopedic recovery","Physiotherapy"],
+pall:["Pain / symptom management","Comfort care","Family counselling"],
+attend:["8 hours","12 hours","24 hours"],
+diet:["Diabetes diet","Cardiac diet","Renal diet","Post-surgery diet"]};
+var picked=[];
+function buildItems(){picked=[];renderPk()}
+function renderPk(){var a=ITEMS[$("s").value];$("pk").hidden=!a;if(!a)return;a=a.concat(["Other"]);
+ $("pool").innerHTML=a.filter(function(x){return picked.indexOf(x)<0}).map(function(x){return '<span class="chip" data-x="'+esc(x)+'">'+esc(x)+'</span>'}).join("");
+ $("dz").innerHTML=picked.length?picked.map(function(x){return '<span class="chip sel" data-x="'+esc(x)+'">'+esc(x)+' \u2715</span>'}).join(""):'<span class="ph">Drop items here</span>';
+ $("oth").hidden=picked.indexOf("Other")<0;if($("oth").hidden)$("oth").value=""}
+function addItem(x){if(picked.indexOf(x)<0)picked.push(x);renderPk();if(x==="Other")$("oth").focus()}
+function inDz(e){var r=$("dz").getBoundingClientRect(),p=14;return e.clientX>=r.left-p&&e.clientX<=r.right+p&&e.clientY>=r.top-p&&e.clientY<=r.bottom+p}
+$("pool").addEventListener("pointerdown",function(e){var c=e.target.closest(".chip");if(!c)return;
+ var x=c.dataset.x,sx=e.clientX,sy=e.clientY,g=null;try{c.setPointerCapture(e.pointerId)}catch(_){}
+ function end(){c.onpointermove=c.onpointerup=c.onpointercancel=null;if(g)g.remove();$("dz").classList.remove("over")}
+ c.onpointermove=function(ev){if(!g&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){g=c.cloneNode(true);g.className="chip ghost";$("sheet").appendChild(g)}
+  if(g){g.style.left=(ev.clientX-30)+"px";g.style.top=(ev.clientY-22)+"px";$("dz").classList.toggle("over",inDz(ev))}};
+ c.onpointerup=function(ev){var dragged=!!g,hit=inDz(ev);end();if(!dragged||hit)addItem(x)};
+ c.onpointercancel=end});
+$("dz").onclick=function(e){var c=e.target.closest(".chip");if(!c)return;picked=picked.filter(function(x){return x!==c.dataset.x});renderPk()};
+$("s").onchange=buildItems;
+$("f").addEventListener("reset",function(){setTimeout(buildItems,0)});
+function notesTxt(){var n=$("t").value.trim(),need=picked.map(function(x){var o=$("oth").value.trim();return x==="Other"&&o?"Other: "+o:x}).join(", ");
+ return (need?"Needed: "+need+(n?"\n":""):"")+n}
+
 $("f").onsubmit=async function(e){e.preventDefault();var m=$("m");m.className="msg";
  var p=$("p").value.replace(/\D/g,"");
  if(!/^[6-9]\d{9}$/.test(p)){m.className="msg err";m.textContent="Enter a valid 10-digit mobile number.";return}
- var sid=$("s").value,sn=SV.filter(function(x){return x[0]===sid})[0][2];
- var wtxt="*New SehSathi Booking*\nDepartment: "+deptOf(sid)+"\nService: "+sn+"\nName: "+$("n").value+"\nPhone: +91 "+p+"\nAddress: "+$("a").value+"\nWhen: "+(later?$("w").value:"Now")+"\nNotes: "+($("t").value||"-");
+ var sid=$("s").value,sn=ALL().filter(function(x){return x[0]===sid})[0][2];
+ var wtxt="*New SehSathi Booking*\nDepartment: "+deptOf(sid)+"\nService: "+sn+"\nName: "+$("n").value+"\nPhone: +91 "+p+"\nAddress: "+$("a").value+"\nWhen: "+(later?$("w").value:"Now")+"\nNotes: "+(notesTxt()||"-");
  if(ok&&!uid&&initErr){m.className="msg err";m.textContent="Server connect failed: "+initErr;return}
  if(!ok||!uid){window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(wtxt),"_blank","noopener");$("sheet").close();return}
+ var fl=$("fl").files[0];if(fl&&fl.size>5*1024*1024){m.className="msg err";m.textContent="File is larger than 5 MB.";return}
  $("go").disabled=true;
- try{var rr=await sb.from("bookings").insert({user_id:uid,service_id:sid,service_name:sn,name:$("n").value.trim(),phone:p,address:$("a").value.trim(),department:deptOf(sid),when_text:later?$("w").value:"Now",notes:$("t").value.trim()});if(rr.error)throw rr.error;
+ try{var att="";
+  if(fl){var ext=((fl.name.split(".").pop()||"bin").replace(/[^a-z0-9]/gi,"")||"bin").slice(0,5).toLowerCase(),path=uid+"/"+Date.now()+"."+ext;
+   var up=await sb.storage.from("attachments").upload(path,fl,{contentType:fl.type||"application/octet-stream"});if(up.error)throw up.error;att=path}
+  var rr=await sb.from("bookings").insert({user_id:uid,service_id:sid,service_name:sn,name:$("n").value.trim(),phone:p,address:$("a").value.trim(),department:deptOf(sid),when_text:later?$("w").value:"Now",notes:notesTxt()+(att?"\nAttachment: "+att:"")});if(rr.error)throw rr.error;
   m.className="msg okc";m.textContent="Booked. Our "+deptOf(sid)+" team has been alerted.";$("f").reset();setTimeout(function(){$("sheet").close();show("vBook")},1200)}
  catch(x){console.error(x);m.className="msg err";m.textContent="Could not book: "+((x&&x.message)||"unknown error")}
  $("go").disabled=false};
 
-function fillSel(){$("s").innerHTML=SV.map(function(s){return '<option value="'+s[0]+'">'+esc(s[2])+'</option>'}).join("");$("fs").innerHTML=SV.map(function(s){return '<option>'+esc(s[2])+'</option>'}).join("")}
+function fillSel(){$("s").innerHTML=ALL().map(function(s){return '<option value="'+s[0]+'">'+esc(s[2])+'</option>'}).join("");$("fs").innerHTML=ALL().map(function(s){return '<option>'+esc(s[2])+'</option>'}).join("")}
 async function loadServices(){var r=await sb.from("services").select("*").eq("active",true).order("sort");
  if(r.data&&r.data.length){SV=r.data.map(function(x){return [x.id,x.emoji,x.name,x.price]});grid();fillSel()}}
 async function loadBookings(){var r=await sb.from("bookings").select("*").eq("user_id",uid).order("created_at",{ascending:false}),a=r.data||[];
- $("bList").innerHTML=a.length?a.map(function(b){return '<div class="card"><b>'+esc(b.service_name)+'</b> <span class="st">'+esc(b.status)+'</span><br>'+esc(b.address)+'<br><small>'+esc(b.when_text)+'</small>'+(b.staff_name?'<br>👤 '+esc(b.staff_name)+(b.staff_phone?' · <a href="tel:'+String(b.staff_phone).replace(/\D/g,"")+'">Call</a>':''):'')+'</div>'}).join(""):'<p class="card">No bookings yet.</p>'}
+ $("bList").innerHTML=a.length?a.map(function(b){return '<div class="card"><b>'+esc(b.service_name)+'</b> <span class="st">'+esc(b.status)+'</span><br>'+esc(b.address)+'<br><small>'+esc(b.when_text)+'</small>'+(b.staff_name?'<br>👤 '+esc(b.staff_name)+(b.staff_phone?' · <a href="tel:'+String(b.staff_phone).replace(/\D/g,"")+'">Call</a>':''):'')+'</div>'}).join(""):'<p class="card">No bookings yet.</p>';await track(a)}
+function attOf(n){var m=/(?:^|\n)Attachment: (\S+)\s*$/.exec(n||"");return m?m[1]:""}
+function noAtt(n){return (n||"").replace(/\n?Attachment: \S+\s*$/,"")}
+async function attHtml(p){var r=await sb.storage.from("attachments").createSignedUrl(p,3600);if(!r||!r.data)return"";var u=esc(r.data.signedUrl);
+ return /\.pdf$/i.test(p)?'<a class="btn gh" style="margin-top:6px" href="'+u+'" target="_blank" rel="noopener">View attached PDF</a>':'<a href="'+u+'" target="_blank" rel="noopener"><img src="'+u+'" alt="Attached photo" style="max-width:100%;border-radius:12px;margin-top:6px"></a>'}
+async function track(a){if(!a.length)return;
+ var u=await sb.from("booking_updates").select("*").in("booking_id",a.map(function(b){return String(b.id)})).order("created_at"),m={},pm={};
+ ((u&&u.data)||[]).forEach(function(x){(m[x.booking_id]=m[x.booking_id]||[]).push(x)});
+ var am={};for(var k=0;k<a.length;k++){var ap=attOf(a[k].notes);if(ap)am[a[k].id]=await attHtml(ap)}
+ var pp=((u&&u.data)||[]).filter(function(x){return x.photo_path}).map(function(x){return x.photo_path});
+ if(pp.length){var sg=await sb.storage.from("attachments").createSignedUrls(pp,3600);((sg&&sg.data)||[]).forEach(function(x){if(x.signedUrl)pm[x.path]=x.signedUrl})}
+ a.forEach(function(b,i){var c=$("bList").children[i];if(!c)return;var l=m[String(b.id)]||[],h=(noAtt(b.notes)?'<div style="margin-top:8px;white-space:pre-wrap"><small>Notes</small><br>'+esc(noAtt(b.notes))+'</div>':"")+(am[b.id]||""),
+  reached=l.some(function(x){return x.step==="Reached"}),fin=l.some(function(x){return x.step==="Service completed"});
+  if(b.arrival_otp&&!reached&&!fin)h+='<div class="otp">Arrival code. Tell it to our staff only when they reach you.<b>'+esc(b.arrival_otp)+'</b></div>';
+  if(l.length)h+='<div class="tlw">'+l.map(function(x){return '<div class="tli"><i></i><div><b>'+esc(x.step)+'</b>'+(x.note?'<br>'+esc(x.note):'')+(x.photo_path&&pm[x.photo_path]?'<br><a href="'+esc(pm[x.photo_path])+'" target="_blank" rel="noopener"><img src="'+esc(pm[x.photo_path])+'" alt="Photo from our staff" style="max-width:100%;border-radius:12px;margin-top:6px"></a>':'')+'<br><small>'+esc(new Date(x.created_at).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+'</small></div></div>'}).join("")+'</div>';
+  if(h)c.insertAdjacentHTML("beforeend",h)})}
 var initErr="";async function init(){try{await init0()}catch(e){initErr=(e&&e.message)||String(e);console.error(e)}}
 async function init0(){
  renderTeam();if(!ok)return;
@@ -199,21 +330,22 @@ async function init0(){
  var ref=new URLSearchParams(location.search).get("ref");if(ref)localStorage.ref=ref.toUpperCase();
  var se=(await sb.auth.getSession()).data.session;
  if(!se){var r=await sb.auth.signInAnonymously();if(r.error){initErr=r.error.message;console.error("Anonymous sign-in failed:",r.error.message);return}se=r.data.session}
- uid=se.user.id;
+ uid=se.user.id;checkStaff();
  code=localStorage.myCode||(localStorage.myCode="SEH"+Math.random().toString(36).slice(2,7).toUpperCase());
  $("code").textContent=code;
  $("shareBtn").href="https://wa.me/?text="+encodeURIComponent("Book trusted home care on SehSathi. Use my code "+code+": "+location.origin+location.pathname+"?ref="+code);
  loadServices();liveLists();loadBookings();
- sb.channel("my-bookings").on("postgres_changes",{event:"*",schema:"public",table:"bookings",filter:"user_id=eq."+uid},loadBookings).subscribe()}
+ sb.channel("my-bookings").on("postgres_changes",{event:"*",schema:"public",table:"bookings",filter:"user_id=eq."+uid},loadBookings).subscribe();
+ sb.channel("my-updates").on("postgres_changes",{event:"INSERT",schema:"public",table:"booking_updates"},loadBookings).subscribe()}
 var TEAM=[{"name": "Dr. Manpreet Gill (PT)", "role": "Physiotherapist", "qual": "BPT / MPT", "zone": "Model Town, Civil Lines", "bio": "Specialises in stroke, knee and back rehabilitation at home.", "service": "physio", "sv": "physio"}, {"name": "Harjinder Kaur", "role": "Certified Female GDA", "qual": "Certified GDA, 6 yrs experience", "zone": "Lal Singh Nagar, Ajit Road", "bio": "Gentle, dependable care for elderly women and new mothers.", "service": "aide", "sv": "gda"}, {"name": "Gurpreet Singh", "role": "Hospital Escort", "qual": "Trained patient escort", "zone": "AIIMS Bathinda, Dabwali Road", "bio": "Manages OPD queues, tests, admission and discharge paperwork.", "service": "hosp", "sv": "comp"}, {"name": "Vivek Yadav", "role": "Nursing Officer", "qual": "GNM, Registered Nurse", "zone": "Urban Estate, GT Road", "bio": "Skilled in IV care, wound dressing and post-operative nursing.", "service": "nurse", "sv": "nurse"}, {"name": "Dr Mandeep Kumar", "role": "Physiotherapist", "qual": "BPT", "zone": "Goniana Road, Barnala Bypass", "bio": "Focuses on orthopaedic and elderly mobility programmes.", "service": "physio", "sv": "physio"}, {"name": "Gurveer Singh", "role": "GDA", "qual": "Certified GDA", "zone": "Bhagu Road, Paras Ram Nagar", "bio": "Reliable day and night attendant for bedridden patients.", "service": "aide", "sv": "gda"}];
 var fbTeam=null,rate=0;
-function svLabel(id){var s=SV.filter(function(x){return x[0]===id})[0];return s?s[2]:id}
+function svLabel(id){var s=ALL().filter(function(x){return x[0]===id})[0];return s?s[2]:id}
 function renderTeam(){var a=fbTeam&&fbTeam.length?fbTeam:TEAM;
  $("team").innerHTML=a.map(function(t,i){var ini=String(t.name).replace(/Dr\.?\s*/i,"").split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase();
   return '<div class="tc"><div class="av">'+esc(ini)+'</div><b>'+esc(t.name)+'</b><span>'+esc(t.role||svLabel(t.service))+(t.isOnline?' 🟢':'')+'</span><span>'+esc(t.qual||"")+'</span><span>📍 '+esc(t.zone||"Bathinda")+'</span>'+(t.verified?'<span>✔ Verified</span>':'')+'<button data-t="'+i+'">Request</button></div>'}).join("")}
 $("team").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;var a=fbTeam&&fbTeam.length?fbTeam:TEAM,t=a[+b.dataset.t];
  openSheet(false,t.service);$("t").value="Preferred staff: "+t.name}
-$("fs").innerHTML=SV.map(function(s){return '<option>'+esc(s[2])+'</option>'}).join("");
+$("fs").innerHTML=ALL().map(function(s){return '<option>'+esc(s[2])+'</option>'}).join("");
 $("stars").onclick=function(e){var b=e.target.closest("button");if(!b)return;rate=+b.dataset.s;[].forEach.call($("stars").children,function(x){x.classList.toggle("on",+x.dataset.s<=rate)})};
 $("fb").onsubmit=async function(e){e.preventDefault();var m=$("fm");m.className="msg";
  if(!rate){m.className="msg err";m.textContent="Please choose a star rating.";return}
@@ -228,9 +360,63 @@ function liveLists(){
  sb.from("feedback").select("name,service,rating,comment").order("created_at",{ascending:false}).limit(5).then(function(r){
   var q=r.data||[];if(!q.length)return;$("revs").innerHTML=q.map(function(x){
    return '<div class="card"><span style="color:#f5b301">'+"★".repeat(x.rating)+'</span><span style="color:#c4ccd6">'+"★".repeat(5-x.rating)+'</span> <b>'+esc(x.name)+'</b><br><small>'+esc(x.service)+'</small>'+(x.comment?'<p>'+esc(x.comment)+'</p>':'')+'</div>'}).join("")})}
+
+// ===== Staff: jobs assigned to this login (matched by staff phone) =====
+var isStaff=false,jcur=null,jups=[];
+var JMID={aide:["Patient settled and comfortable","Meal / medicines given"],elder:["Vitals / well-being checked","Medicines reminded"],hosp:["Registration / queue done","Tests or consultation done"],nurse:["Vitals checked","Procedure done","Dressing / injection done"],physio:["Assessment done","Exercises completed"],ot:["Assessment done","Training session completed"],speech:["Assessment done","Therapy session completed"],msw:["Case reviewed","Guidance given"],meds:["Medicines collected","Out for delivery"],equip:["Equipment loaded","Equipment installed and explained"],drive:["Patient picked up","Patient dropped"],urgent:["Situation assessed","Support given"],lab:["Sample collected","Sample sent to lab"],amb:["Patient shifted into ambulance","Handed over at hospital"],doc:["Consultation done","Prescription shared"],senior:["Check-in done","Needs noted"],disch:["Care plan reviewed","Day visit completed"],nri:["Visit completed","Care report shared"],rehab:["Assessment done","Rehab session completed"],pall:["Symptoms reviewed","Comfort care given"],attend:["Shift handover taken","Patient care done"],diet:["Diet history taken","Diet plan shared"]};
+function jSteps(id){return ["On the way","Reached","Service started"].concat(JMID[id]||["Work in progress"],["Service completed"])}
+function fmt(t){return new Date(t).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+$("sf").onsubmit=async function(e){e.preventDefault();var m=$("sm");m.textContent="";
+ var r=await sb.auth.signInWithPassword({email:$("sem").value.trim(),password:$("spw").value});
+ if(r.error){m.textContent=r.error.message;return}
+ location.reload()};
+$("sout").onclick=async function(){await sb.auth.signOut();location.reload()};
+async function checkStaff(){
+ var r=await sb.from("staff_users").select("name,phone").eq("user_id",uid).maybeSingle();
+ if(!r.data)return;isStaff=true;
+ $("navJobs").hidden=false;$("navSvc").hidden=true;$("sf").hidden=true;$("sout").hidden=false;
+ $("staffInfo").hidden=false;$("staffInfo").textContent="Logged in as "+(r.data.name||"staff");$("staffBox").open=true;
+ loadJobs();
+ sb.channel("my-jobs").on("postgres_changes",{event:"*",schema:"public",table:"bookings"},loadJobs).subscribe()}
+async function loadJobs(){
+ var r=await sb.from("bookings").select("*").order("created_at",{ascending:false}).limit(40),a=r.data||[];window.JB=a;
+ $("jList").innerHTML=a.length?a.map(function(b,i){return '<button class="card jrow" data-i="'+i+'"><span><b>'+esc(b.service_name)+'</b> <span class="st">'+esc(b.status||"New")+'</span></span><span>'+esc(b.name)+' · '+esc(b.address)+'</span><small>'+esc(b.when_text||"")+' · '+fmt(b.created_at)+'</small></button>'}).join(""):'<p class="card">No jobs assigned to you yet.</p>'}
+$("jList").onclick=function(e){var b=e.target.closest("[data-i]");if(b)openJob(window.JB[+b.dataset.i])};
+async function loadJUps(){var r=await sb.from("booking_updates").select("*").eq("booking_id",String(jcur.id)).order("created_at");jups=r.data||[]}
+async function openJob(b){jcur=b;await loadJUps();drawJob()}
+function drawJob(msg){
+ var b=jcur,steps=jSteps(b.service_id),done={};jups.forEach(function(u){done[u.step]=u});
+ var next=steps.filter(function(s){return !done[s]})[0];
+ $("jList").hidden=true;$("jDet").hidden=false;
+ $("jDet").innerHTML='<button class="btn gh" id="jback" style="margin-bottom:10px">Back to jobs</button>'+
+ '<div class="card jc"><b>'+esc(b.service_name)+'</b><span>'+esc(b.name)+'</span><span>'+esc(b.address)+'</span><span>'+esc(b.when_text||"")+'</span>'+(noAtt(b.notes)?'<span style="white-space:pre-wrap">'+esc(noAtt(b.notes))+'</span>':'')+'<span id="jatt"></span>'+
+ '<a class="btn dk" href="tel:'+esc(String(b.phone||"").replace(/\D/g,""))+'">Call customer</a></div>'+
+ '<div class="card"><b>Progress</b>'+steps.map(function(s){var d=done[s],isNext=s===next;
+  return '<div class="step '+(d?'done':isNext?'':'todo')+'"><span class="sdot">'+(d?'\u2713':'')+'</span><span>'+esc(s)+(d?'<br><small>'+fmt(d.created_at)+'</small>':'')+'</span>'+
+  (isNext?'<span class="sgo">'+(s==="Reached"&&b.arrival_otp?'<input id="jotp" inputmode="numeric" maxlength="4" placeholder="OTP" style="width:80px">':'')+'<button class="btn" data-s="'+esc(s)+'">Done</button></span>':'')+'</div>'}).join("")+'</div>'+
+ '<div class="card jc"><b>Add a note for the family</b><input id="jnt" placeholder="e.g. BP 120/80, patient comfortable"><label for="jph" style="font-weight:600">Photo (optional)</label><input id="jph" type="file" accept="image/*"><button class="btn dk" id="jsn">Send update</button></div>'+
+ '<p class="msg err" role="status">'+esc(msg||"")+'</p>';
+ var jap=attOf(b.notes);if(jap)attHtml(jap).then(function(h){var e=$("jatt");if(e)e.innerHTML=h});
+ $("jback").onclick=function(){$("jDet").hidden=true;$("jList").hidden=false;loadJobs()};
+ $("jsn").onclick=async function(){var t=$("jnt").value.trim(),f=$("jph").files[0];if(!t&&!f)return;this.disabled=true;this.textContent="Sending…";var p=null;
+  if(f){var bl=await shrink(f),pa=uid+"/"+Date.now()+".jpg",up=await sb.storage.from("attachments").upload(pa,bl,{contentType:"image/jpeg"});
+   if(up.error){drawJob("Photo upload failed: "+up.error.message);return}p=pa}
+  jPost("Update",t,p)};
+ $("jDet").querySelectorAll("[data-s]").forEach(function(x){x.onclick=function(){var s=x.dataset.s;
+  if(s==="Reached"&&jcur.arrival_otp&&($("jotp").value||"").trim()!==String(jcur.arrival_otp)){drawJob("Wrong arrival OTP. Ask the customer for the code in their app.");return}
+  jPost(s,"")}})}
+function shrink(f){return new Promise(function(res){var im=new Image(),u=URL.createObjectURL(f);
+ im.onload=function(){var k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(u);res(b||f)},"image/jpeg",.8)};
+ im.onerror=function(){URL.revokeObjectURL(u);res(f)};im.src=u})}
+async function jPost(step,note,photo){
+ var r=await sb.from("booking_updates").insert({booking_id:String(jcur.id),step:step,note:note||null,photo_path:photo||null});
+ if(r.error){drawJob("Could not save: "+r.error.message);return}
+ if(step==="Service completed"){var u=await sb.rpc("staff_complete",{p_booking:String(jcur.id)});if(u.error)console.warn(u.error.message);else jcur.status="Completed"}
+ await loadJUps();drawJob()}
 renderTeam();
 $("refCard").onclick=function(){show("vProf")};
-tr();grid();init();
+tr();grid();moreList();init();buildItems();
 </script>
 </body>
 </html>
